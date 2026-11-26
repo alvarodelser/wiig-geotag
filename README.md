@@ -26,9 +26,12 @@ answers. It is specific to Spain and to the b4c platform.
 
 ## Deploying
 
-Part of the shared AI services on `wiig-net`. The network, the naming rules
-and the server runbook are in
-[wiig-ops](https://github.com/oeg-metacognition/wiig-ops).
+Part of the shared AI services on `wiig-net`. Create the network once on the
+server, as an internal network, if it doesn't exist:
+
+```sh
+docker network create --internal --label org.wiig.role=shared-ai wiig-net
+```
 
 ```sh
 cp .env.example .env    # adjust
