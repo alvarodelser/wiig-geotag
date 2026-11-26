@@ -1,0 +1,8 @@
+# Opt-in debugging port: publishes wiig-geotag on 127.0.0.1:9909 of the host.
+#   docker compose -f docker-compose.yml -f docker-compose.debug.yml up -d
+# Any shell on the host can reach it while it's up (incident T13). Take it
+# down again with a plain `docker compose up -d`.
+services:
+  wiig-geotag:
+    ports:
+      - "127.0.0.1:${GEOTAG_HOST_PORT:-9909}:8000"

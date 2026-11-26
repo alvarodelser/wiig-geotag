@@ -1,0 +1,36 @@
+# wiig-geotag
+
+Places in Spanish text: regions, cities and streets, with GeoNames ids and
+coordinates. Taken from nlp_service (its `geotagger` module). FastAPI on port
+8000, on CPU by default (`NER_DEVICE`).
+
+| Step | With |
+|---|---|
+| Find place mentions | `flair/ner-spanish-large` (loaded here) |
+| Resolve regions and cities | GeoNames gazetteer for Spain (built into the image) |
+| Resolve cities and streets on the b4c platform | b4c cities API (`B4C_API_BASE`, over the internet) |
+| Type places, break ties between candidates | **wiig-nli** (`/nli/classify`), over wiig-net. Not a second copy of that model |
+
+**It needs `wiig-nli` up:** `/readyz` says `wiig-nli` is missing until it
+answers. It is specific to Spain and to the b4c platform.
+
+| From | URL |
+|---|---|
+| A container on `wiig-net` | `http://wiig-geotag:8000` |
+| The host | None by default. `docker-compose.debug.yml` publishes `127.0.0.1:9909` while you debug |
+
+| Endpoint | What it does |
+|---|---|
+| `POST /geotag` | `{"text": "...", "headline": "..."}` → `places`. `debug: true` adds a per-stage `trace` |
+| `GET /healthz`, `GET /readyz` | Liveness; readiness (models loaded here and wiig-nli reachable) |
+
+## Deploying
+
+Part of the shared AI services on `wiig-net`. The network, the naming rules
+and the server runbook are in
+[wiig-common-services](https://github.com/oeg-metacognition/wiig-common-services).
+
+```sh
+cp .env.example .env    # adjust
+docker compose up -d --build
+```
