@@ -1,6 +1,6 @@
 # wiig-geotag: places in Spanish text (Flair NER + GeoNames gazetteer + b4c
 # cities API), shared on wiig-net. Its NLI step calls wiig-nli, which must be
-# up. CPU by default (NER_DEVICE).
+# up. Flair NER on GPU 0 (~2-3 GB); NER_DEVICE=cpu runs it on CPU.
 #
 # Consumers reach it as http://wiig-geotag:8000 from wiig-net.
 # No published port by default: a 127.0.0.1 port is reachable from any shell on
@@ -19,12 +19,24 @@ services:
     restart: unless-stopped
     environment:
       NLI_URL: http://wiig-nli:8000
-      NER_DEVICE: ${NER_DEVICE:-cpu}
+      NER_DEVICE: ${NER_DEVICE:-cuda}
+      # One thread per core (96) is torch's default for CPU work: cap it.
+      OMP_NUM_THREADS: ${GEOTAG_THREADS:-4}
+      MKL_NUM_THREADS: ${GEOTAG_THREADS:-4}
+      TOKENIZERS_PARALLELISM: "false"
       # Cities and streets come from the b4c platform's API, over the internet
       # (this project's default network).
       B4C_API_BASE: ${B4C_API_BASE:-https://wiig.dia.fi.upm.es/b4c_api}
       NLP_LOG_LEVEL: INFO
     mem_limit: ${GEOTAG_MEM_LIMIT:-6g}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              capabilities: [gpu]
+              # GPU 0, next to ollama_low; GPU 1 stays with ollama_high (agreed 2026-11-26).
+              device_ids: ["${GPU:-0}"]
     labels:
       org.wiig.role: shared-ai
       org.wiig.owner: ${WIIG_OWNER:-alvarodelser}
