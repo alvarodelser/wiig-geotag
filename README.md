@@ -2,7 +2,7 @@
 
 Places in Spanish text: regions, cities and streets, with GeoNames ids and
 coordinates. Taken from nlp_service (its `geotagger` module). FastAPI on port
-8000, on CPU by default (`NER_DEVICE`).
+8000, Flair NER on GPU 0 (`NER_DEVICE=cuda`, ~2-3 GB; `cpu` to run it on the CPU).
 
 | Step | With |
 |---|---|
